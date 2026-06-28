@@ -37,14 +37,11 @@ def main() -> None:
 
     source = args.source.resolve()
     dest = args.dest.resolve()
-    if dest == source or str(dest).startswith(str(source) + "/"):
-        print(f"Error: destination '{dest}' is inside source '{source}'. Use a separate directory.", file=sys.stderr)
-        sys.exit(1)
 
     config = load_config(args.config)
 
     print("Scanning files and reading metadata...")
-    files = extract_metadata(source)
+    files = extract_metadata(source, exclude=dest)
 
     if not files:
         print("No supported files found.")

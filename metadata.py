@@ -18,8 +18,16 @@ SUPPORTED_EXTENSIONS = {
 }
 
 
-def extract_metadata(source: Path) -> list[dict]:
-    files = [p for p in source.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS]
+def extract_metadata(source: Path, exclude: Path | None = None) -> list[dict]:
+    def _is_excluded(p: Path) -> bool:
+        if exclude is None:
+            return False
+        return p == exclude or str(p).startswith(str(exclude) + "/")
+
+    files = [
+        p for p in source.rglob("*")
+        if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS and not _is_excluded(p)
+    ]
     return [_read(f) for f in sorted(files)]
 
 
