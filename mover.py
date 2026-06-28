@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Move files into YYYY/YYYY-MM[ Event]/ folders."""
 
+from __future__ import annotations
+
 import shutil
 from pathlib import Path
 

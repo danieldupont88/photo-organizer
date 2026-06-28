@@ -54,7 +54,7 @@ def main() -> None:
     if args.event:
         for trip in trips:
             trip["event"] = args.event
-    else:
+    elif not args.dry_run:
         trips = confirm_trips(trips)
 
     print()

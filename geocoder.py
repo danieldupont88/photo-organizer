@@ -6,6 +6,8 @@ Caches results locally. Skips API calls for coordinates within `radius_km`
 of an already-cached point.
 """
 
+from __future__ import annotations
+
 import json
 import math
 import time

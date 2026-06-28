@@ -3,6 +3,8 @@
 Interactive terminal prompt to confirm or rename suggested event names per trip.
 """
 
+from __future__ import annotations
+
 
 def _suggest_event(trip: dict) -> str | None:
     if trip["is_home"] or trip["country"] is None:

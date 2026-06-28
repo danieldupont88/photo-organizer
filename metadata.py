@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Read EXIF date and GPS coordinates from photo/video files using exiftool."""
 
+from __future__ import annotations
+
+import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
+
+# Matches Screenshot_2019-06-15-22-00-49_... or IMG_20190525_...
+_FILENAME_DATE_RE = re.compile(r'(\d{4})[-_](\d{2})[-_](\d{2})')
 
 SUPPORTED_EXTENSIONS = {
     ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tiff", ".tif", ".heic", ".heif",
@@ -35,6 +41,15 @@ def _get_date(path: Path) -> tuple[datetime, bool]:
                 return datetime.strptime(line, "%Y-%m-%d %H:%M:%S"), True
     except (subprocess.TimeoutExpired, FileNotFoundError, ValueError):
         pass
+
+    # Try to extract date from filename (e.g. Screenshot_2019-06-15-... or IMG_20190525_...)
+    m = _FILENAME_DATE_RE.search(path.stem)
+    if m:
+        try:
+            return datetime(int(m.group(1)), int(m.group(2)), int(m.group(3))), False
+        except ValueError:
+            pass
+
     return datetime.fromtimestamp(path.stat().st_mtime), False
 
 

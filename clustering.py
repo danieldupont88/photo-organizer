@@ -6,7 +6,28 @@ Files without GPS are assigned to the nearest date-overlapping trip,
 or to a date-only group if no trip matches.
 """
 
+from __future__ import annotations
+
 from datetime import timedelta
+
+
+_HOME_ALIASES: dict[str, list[str]] = {
+    "brazil": ["brasil"],
+    "germany": ["deutschland"],
+    "france": ["frankreich"],
+    "spain": ["españa", "espana"],
+    "netherlands": ["nederland"],
+    "china": ["zhongguo"],
+}
+
+
+def _is_home(country: str, home_country: str) -> bool:
+    c = country.lower()
+    h = home_country.lower()
+    if c == h:
+        return True
+    aliases = _HOME_ALIASES.get(h, [])
+    return c in aliases
 
 
 def cluster_into_trips(files: list[dict], home_country: str, gap_days: int) -> list[dict]:
@@ -44,7 +65,7 @@ def _build_trips(gps_files: list[dict], home_country: str, gap_days: int) -> lis
         if not matched:
             trips.append({
                 "country": f["country"],
-                "is_home": f["country"] == home_country,
+                "is_home": _is_home(f["country"], home_country),
                 "start_date": f["date"],
                 "end_date": f["date"],
                 "files": [f],
