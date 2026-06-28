@@ -35,10 +35,16 @@ def main() -> None:
         print(f"Error: source '{args.source}' is not a directory.", file=sys.stderr)
         sys.exit(1)
 
+    source = args.source.resolve()
+    dest = args.dest.resolve()
+    if dest == source or str(dest).startswith(str(source) + "/"):
+        print(f"Error: destination '{dest}' is inside source '{source}'. Use a separate directory.", file=sys.stderr)
+        sys.exit(1)
+
     config = load_config(args.config)
 
     print("Scanning files and reading metadata...")
-    files = extract_metadata(args.source)
+    files = extract_metadata(source)
 
     if not files:
         print("No supported files found.")
@@ -58,7 +64,7 @@ def main() -> None:
         trips = confirm_trips(trips)
 
     print()
-    move_files(trips, args.dest, dry_run=args.dry_run)
+    move_files(trips, dest, dry_run=args.dry_run)
 
 
 if __name__ == "__main__":
