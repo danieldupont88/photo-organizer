@@ -11,6 +11,7 @@ Usage:
 """
 
 import argparse
+import shutil
 import sys
 from pathlib import Path
 
@@ -21,6 +22,8 @@ from interactive import confirm_trips
 from mover import move_files
 from config import load_config
 
+PROJECT_DIR = Path(__file__).resolve().parent
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Organize photos and videos by date and location.")
@@ -28,11 +31,15 @@ def main() -> None:
     parser.add_argument("dest", type=Path, help="Destination directory")
     parser.add_argument("--event", type=str, default=None, help="Skip auto-detect and use this event name for all files")
     parser.add_argument("--dry-run", action="store_true", help="Preview without moving files")
-    parser.add_argument("--config", type=Path, default=Path("config.json"), help="Path to config file")
+    parser.add_argument("--config", type=Path, default=PROJECT_DIR / "config.json", help="Path to config file")
     args = parser.parse_args()
 
     if not args.source.is_dir():
         print(f"Error: source '{args.source}' is not a directory.", file=sys.stderr)
+        sys.exit(1)
+
+    if shutil.which("exiftool") is None:
+        print("Error: exiftool was not found. Install it and make sure it is available on PATH.", file=sys.stderr)
         sys.exit(1)
 
     source = args.source.resolve()
@@ -48,7 +55,7 @@ def main() -> None:
         return
 
     print(f"Found {len(files)} files. Resolving locations...")
-    geocoder = Geocoder(cache_path=Path(".geocache.json"), radius_km=config["geocode_radius_km"])
+    geocoder = Geocoder(cache_path=PROJECT_DIR / ".geocache.json", radius_km=config["geocode_radius_km"])
     files = geocoder.resolve(files)
 
     print("Clustering into trips...")

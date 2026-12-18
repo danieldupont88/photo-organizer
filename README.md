@@ -9,19 +9,40 @@ Automatically detects trips by reading GPS coordinates from EXIF metadata, rever
 - Python 3.10+
 - [`exiftool`](https://exiftool.org/)
 
+### Windows
+
+1. Install Python 3.10 or newer from [python.org](https://www.python.org/downloads/windows/). Enable the Python launcher (`py`) during setup.
+2. Download the Windows executable from [ExifTool](https://exiftool.org/). Keep the executable and its accompanying `exiftool_files` folder together, rename `exiftool(-k).exe` to `exiftool.exe`, and add their containing folder to `PATH`.
+3. Open a new PowerShell window and verify both tools are available:
+
+   ```powershell
+   py -3 --version
+   exiftool -ver
+   ```
+
+The project has no third-party Python packages to install. Run it directly from the project folder:
+
+```powershell
+py -3 .\organize.py "C:\Users\YourName\Pictures\To organize" "D:\Photos\Organized" --dry-run
+```
+
+Remove `--dry-run` to move the files. Use `--help` to see all options. PowerShell paths with spaces should be enclosed in quotes.
+
+### macOS and Linux
+
 ```bash
 brew install exiftool          # macOS
 sudo apt install libimage-exiftool-perl  # Ubuntu/Debian
 ```
 
-No third-party Python packages required — uses only the standard library.
+No third-party Python packages are required — the script uses only the standard library.
 
 ## Setup
 
-Copy and edit the config:
+The default `config.json` is loaded from the project folder regardless of the current working directory. Edit it to customize settings, or pass `--config` with a different config file:
 
 ```bash
-cp config.json my-config.json  # optional, defaults work out of the box
+python organize.py /path/to/source /path/to/dest --config my-config.json
 ```
 
 `config.json` options:
